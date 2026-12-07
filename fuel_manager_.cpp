@@ -1,3 +1,4 @@
+
 #include <iostream>
 #include <iomanip>
 #include <limits>
@@ -8,14 +9,19 @@ double getPositive(const string &prompt) {
     while (true) {
         cout << prompt;
         if (cin >> value && value > 0) return value;
-        cout << "  Invalid input. Please enter a number greater than 0.\n";
+        cout << "Invalid input. Please enter a number greater than 0.\n";
         cin.clear();
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
     }
 }
 
 double calculateMileage(double distance, double fuel) {
-    return distance / fuel;   // km per litre
+    return distance / fuel;
+}
+
+double calculateJourneyCost(double distance, double mileage, double price) {
+    double fuelNeeded = distance / mileage;
+    return fuelNeeded * price;
 }
 
 int main() {
@@ -26,31 +32,18 @@ int main() {
     double mileage = calculateMileage(distance, fuel);
     cout << fixed << setprecision(2);
     cout << "Mileage = " << mileage << " km/l\n";
-    double getPositive(const string &prompt) {
-    double value;
-    while (true) {
-        cout << prompt;
-        if (cin >> value && value > 0) return value;
-        cout << "  Invalid input. Please enter a number greater than 0.\n";
-        cin.clear();
-        cin.ignore(numeric_limits<streamsize>::max(), '\n');
-    }
-}
 
-double calculateJourneyCost(double distance, double mileage, double price) {
-    double fuelNeeded = distance / mileage;   // litres
-    return fuelNeeded * price;
-}
     cout << "--- Journey Cost Calculator ---\n";
-    double distance = getPositive("Journey distance (km): ");
-    double mileage = getPositive("Car mileage (km/l): ");
+    double journeyDistance = getPositive("Journey distance (km): ");
+    double carMileage = getPositive("Car mileage (km/l): ");
     double price = getPositive("Fuel price per litre: ");
 
-    double fuelNeeded = distance / mileage;
-    double cost = calculateJourneyCost(distance, mileage, price);
+    double fuelNeeded = journeyDistance / carMileage;
+    double cost = calculateJourneyCost(journeyDistance, carMileage, price);
 
     cout << fixed << setprecision(2);
     cout << "Fuel needed = " << fuelNeeded << " litres\n";
     cout << "Total journey cost = " << cost << "\n";
+
     return 0;
 }
