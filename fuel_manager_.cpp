@@ -1,4 +1,3 @@
-
 #include <iostream>
 #include <iomanip>
 #include <limits>
@@ -44,6 +43,14 @@ int main() {
     cout << fixed << setprecision(2);
     cout << "Fuel needed = " << fuelNeeded << " litres\n";
     cout << "Total journey cost = " << cost << "\n";
+cout << "\n--- Distance Calculator ---\n";
 
+double vehicleMileage = getPositive("Car mileage (km/l): ");
+double fuelAvailable = getPositive("Fuel available (litres): ");
+
+double totalDistance = calculateDistance(vehicleMileage, fuelAvailable);
+
+cout << "Your car can travel approximately "
+     << totalDistance << " km with available fuel.\n";
     return 0;
 }
