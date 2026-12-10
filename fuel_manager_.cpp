@@ -2,6 +2,7 @@
 #include <iomanip>
 #include <limits>
 #include <string>
+#include <fstream>
 using namespace std;
 
 // Function for positive input
@@ -17,7 +18,8 @@ double getPositive(string prompt) {
             size_t position;
             value = stod(input, &position);
 
-            if (position == input.length() && value > 0) {
+            if (position == input.length() &&
+                value > 0 && value < 1e100) {
                 return value;
             }
         }
@@ -134,8 +136,161 @@ void monthlyExpense() {
          << totalExpense << endl;
 }
 
+// Feature 6: Fuel Efficiency Report using Arrays
+void fuelEfficiencyReport() {
+
+    double distance[10];
+    double fuel[10];
+    double mileage[10];
+
+    int count;
+    string input;
+
+    cout << "\n--- Fuel Efficiency Report ---\n";
+
+    // Number of reports
+    while (true) {
+        cout << "How many reports do you want to generate (1-10)? ";
+        getline(cin, input);
+
+        try {
+            size_t position;
+            count = stoi(input, &position);
+
+            if (position == input.length() &&
+                count >= 1 && count <= 10) {
+                break;
+            }
+        }
+        catch (...) {
+            // Invalid input
+        }
+
+        cout << "Invalid input! Enter a number between 1 and 10.\n";
+    }
+
+    // Input and calculate mileage using arrays
+    for (int i = 0; i < count; i++) {
+
+        cout << "\nEnter details for Report " << i + 1 << endl;
+
+        distance[i] = getPositive("Enter distance in km: ");
+        fuel[i] = getPositive("Enter fuel consumed in litres: ");
+
+        mileage[i] = distance[i] / fuel[i];
+    }
+
+    // Find best mileage
+    double best = mileage[0];
+
+    for (int i = 1; i < count; i++) {
+        if (mileage[i] > best) {
+            best = mileage[i];
+        }
+    }
+
+    cout << fixed << setprecision(2);
+
+    // Display complete report
+    cout << "\n===== FUEL EFFICIENCY REPORT =====\n";
+
+    for (int i = 0; i < count; i++) {
+
+        cout << "\nReport " << i + 1 << endl;
+        cout << "Distance: " << distance[i] << " km\n";
+        cout << "Fuel Used: " << fuel[i] << " litres\n";
+        cout << "Mileage: " << mileage[i] << " km/L\n";
+
+        if (mileage[i] >= 15) {
+            cout << "Efficiency: GOOD\n";
+        }
+        else if (mileage[i] >= 10) {
+            cout << "Efficiency: AVERAGE\n";
+        }
+        else {
+            cout << "Efficiency: POOR\n";
+        }
+
+        // Compare with previous report
+        if (i > 0) {
+
+            if (mileage[i] > mileage[i - 1]) {
+                cout << "Performance: Improved\n";
+            }
+            else if (mileage[i] < mileage[i - 1]) {
+                cout << "Performance: Decreased\n";
+            }
+            else {
+                cout << "Performance: No Change\n";
+            }
+        }
+    }
+
+    cout << "\nBest Mileage = " << best << " km/L\n";
+
+    // Save reports in text file
+    ofstream file("fuel_reports.txt", ios::app);
+
+    if (file.is_open()) {
+
+        file << fixed << setprecision(2);
+
+        file << "\n===== FUEL EFFICIENCY REPORT =====\n";
+
+        for (int i = 0; i < count; i++) {
+
+            file << "\nReport " << i + 1 << endl;
+            file << "Distance: " << distance[i] << " km\n";
+            file << "Fuel Used: " << fuel[i] << " litres\n";
+            file << "Mileage: " << mileage[i] << " km/L\n";
+
+            if (mileage[i] >= 15) {
+                file << "Efficiency: GOOD\n";
+            }
+            else if (mileage[i] >= 10) {
+                file << "Efficiency: AVERAGE\n";
+            }
+            else {
+                file << "Efficiency: POOR\n";
+            }
+        }
+
+        file << "Best Mileage: " << best << " km/L\n";
+        file << "==================================\n";
+
+        file.close();
+
+        cout << "\nReport saved successfully!\n";
+    }
+    else {
+        cout << "\nUnable to save report!\n";
+    }
+}
+
+// Feature 7: View Saved Reports
+void viewSavedReports() {
+
+    ifstream file("fuel_reports.txt");
+
+    if (!file.is_open()) {
+        cout << "\nNo saved reports found.\n";
+        return;
+    }
+
+    string line;
+
+    cout << "\n===== SAVED FUEL REPORTS =====\n";
+
+    while (getline(file, line)) {
+        cout << line << endl;
+    }
+
+    file.close();
+}
+
 // Main Function
 int main() {
+
     int choice;
     string input;
 
@@ -150,7 +305,9 @@ int main() {
         cout << "3. Distance Calculator\n";
         cout << "4. Vehicle Comparison\n";
         cout << "5. Monthly Fuel Expense\n";
-        cout << "6. Exit\n";
+        cout << "6. Fuel Efficiency Report\n";
+        cout << "7. View Saved Reports\n";
+        cout << "8. Exit\n";
 
         cout << "\nEnter your choice: ";
         getline(cin, input);
@@ -170,6 +327,7 @@ int main() {
         }
 
         switch (choice) {
+
             case 1:
                 mileageCalculator();
                 break;
@@ -191,6 +349,14 @@ int main() {
                 break;
 
             case 6:
+                fuelEfficiencyReport();
+                break;
+
+            case 7:
+                viewSavedReports();
+                break;
+
+            case 8:
                 cout << "Thank you for using our program!\n";
                 break;
 
@@ -198,7 +364,7 @@ int main() {
                 cout << "Invalid choice! Try again.\n";
         }
 
-    } while (choice != 6);
+    } while (choice != 8);
 
     return 0;
 }
