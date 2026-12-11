@@ -2,7 +2,15 @@
 #include <iomanip>
 #include <string>
 #include <fstream>
+#include <stdexcept>
 using namespace std;
+
+// Structure for Fuel Efficiency Report
+struct FuelReport {
+    double distance;
+    double fuel;
+    double mileage;
+};
 
 // Function for positive input
 double getPositive(string prompt) {
@@ -23,7 +31,6 @@ double getPositive(string prompt) {
             }
         }
         catch (...) {
-            // Invalid input
         }
 
         cout << "Invalid input! Enter numbers only and greater than 0.\n";
@@ -122,7 +129,6 @@ void monthlyExpense() {
             }
         }
         catch (...) {
-            // Invalid input
         }
 
         cout << "Invalid input! Enter whole days between 0 and 31.\n";
@@ -135,19 +141,20 @@ void monthlyExpense() {
          << totalExpense << endl;
 }
 
-// Feature 6: Fuel Efficiency Report using Arrays
+// Feature 6: Fuel Efficiency Report using Structure and Pointer
 void fuelEfficiencyReport() {
 
-    double distance[10];
-    double fuel[10];
-    double mileage[10];
+    FuelReport reports[10];
+
+    // Pointer pointing to the structure array
+    FuelReport *reportPtr = reports;
 
     int count;
     string input;
 
     cout << "\n--- Fuel Efficiency Report ---\n";
 
-    // Number of reports
+    // Number of reports validation
     while (true) {
         cout << "How many reports do you want to generate (1-10)? ";
         getline(cin, input);
@@ -162,29 +169,35 @@ void fuelEfficiencyReport() {
             }
         }
         catch (...) {
-            // Invalid input
         }
 
         cout << "Invalid input! Enter a number between 1 and 10.\n";
     }
 
-    // Input and calculate mileage using arrays
+    // Input and calculate mileage using pointer
     for (int i = 0; i < count; i++) {
 
         cout << "\nEnter details for Report " << i + 1 << endl;
 
-        distance[i] = getPositive("Enter distance in km: ");
-        fuel[i] = getPositive("Enter fuel consumed in litres: ");
+        reportPtr[i].distance =
+            getPositive("Enter distance in km: ");
 
-        mileage[i] = distance[i] / fuel[i];
+        reportPtr[i].fuel =
+            getPositive("Enter fuel consumed in litres: ");
+
+        reportPtr[i].mileage =
+            reportPtr[i].distance / reportPtr[i].fuel;
     }
 
-    // Find best mileage
-    double best = mileage[0];
+    // Find best mileage using pointer
+    double best = reportPtr[0].mileage;
+
+    double *bestPtr = &best;
 
     for (int i = 1; i < count; i++) {
-        if (mileage[i] > best) {
-            best = mileage[i];
+
+        if (reportPtr[i].mileage > *bestPtr) {
+            *bestPtr = reportPtr[i].mileage;
         }
     }
 
@@ -196,14 +209,20 @@ void fuelEfficiencyReport() {
     for (int i = 0; i < count; i++) {
 
         cout << "\nReport " << i + 1 << endl;
-        cout << "Distance: " << distance[i] << " km\n";
-        cout << "Fuel Used: " << fuel[i] << " litres\n";
-        cout << "Mileage: " << mileage[i] << " km/L\n";
 
-        if (mileage[i] >= 15) {
+        cout << "Distance: "
+             << reportPtr[i].distance << " km\n";
+
+        cout << "Fuel Used: "
+             << reportPtr[i].fuel << " litres\n";
+
+        cout << "Mileage: "
+             << reportPtr[i].mileage << " km/L\n";
+
+        if (reportPtr[i].mileage >= 15) {
             cout << "Efficiency: GOOD\n";
         }
-        else if (mileage[i] >= 10) {
+        else if (reportPtr[i].mileage >= 10) {
             cout << "Efficiency: AVERAGE\n";
         }
         else {
@@ -213,10 +232,12 @@ void fuelEfficiencyReport() {
         // Compare with previous report
         if (i > 0) {
 
-            if (mileage[i] > mileage[i - 1]) {
+            if (reportPtr[i].mileage >
+                reportPtr[i - 1].mileage) {
                 cout << "Performance: Improved\n";
             }
-            else if (mileage[i] < mileage[i - 1]) {
+            else if (reportPtr[i].mileage <
+                     reportPtr[i - 1].mileage) {
                 cout << "Performance: Decreased\n";
             }
             else {
@@ -225,7 +246,7 @@ void fuelEfficiencyReport() {
         }
     }
 
-    cout << "\nBest Mileage = " << best << " km/L\n";
+    cout << "\nBest Mileage = " << *bestPtr << " km/L\n";
 
     // Save reports in text file
     ofstream file("fuel_reports.txt", ios::app);
@@ -239,14 +260,20 @@ void fuelEfficiencyReport() {
         for (int i = 0; i < count; i++) {
 
             file << "\nReport " << i + 1 << endl;
-            file << "Distance: " << distance[i] << " km\n";
-            file << "Fuel Used: " << fuel[i] << " litres\n";
-            file << "Mileage: " << mileage[i] << " km/L\n";
 
-            if (mileage[i] >= 15) {
+            file << "Distance: "
+                 << reportPtr[i].distance << " km\n";
+
+            file << "Fuel Used: "
+                 << reportPtr[i].fuel << " litres\n";
+
+            file << "Mileage: "
+                 << reportPtr[i].mileage << " km/L\n";
+
+            if (reportPtr[i].mileage >= 15) {
                 file << "Efficiency: GOOD\n";
             }
-            else if (mileage[i] >= 10) {
+            else if (reportPtr[i].mileage >= 10) {
                 file << "Efficiency: AVERAGE\n";
             }
             else {
@@ -254,7 +281,7 @@ void fuelEfficiencyReport() {
             }
         }
 
-        file << "Best Mileage: " << best << " km/L\n";
+        file << "Best Mileage: " << *bestPtr << " km/L\n";
         file << "==================================\n";
 
         file.close();
@@ -367,3 +394,4 @@ int main() {
 
     return 0;
 }
+
